@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMDb Redesign — Case Study by Hisham Diab</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F2ED;
+    --cream-dark: #EDE9E2;
+    --charcoal: #1C1C1A;
+    --charcoal-mid: #3A3A37;
+    --charcoal-light: #6B6B65;
+    --gold: #C4922A;
+    --gold-light: #D4A84B;
+    --gold-pale: #F5EDD8;
+    --red-critical: #C0392B;
+    --red-pale: #FDECEA;
+    --amber: #E8A020;
+    --amber-pale: #FEF3E2;
+    --green: #2D7A5F;
+    --green-pale: #E8F5F0;
+    --border: rgba(28,28,26,0.1);
+    --shadow: 0 2px 40px rgba(28,28,26,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--charcoal);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .display { font-family: 'Cormorant Garamond', serif; font-weight: 300; line-height: 1.05; }
+  .display-italic { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; line-height: 1.05; }
+  .serif { font-family: 'DM Serif Display', serif; }
+  .serif-italic { font-family: 'DM Serif Display', serif; font-style: italic; }
+  .label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: var(--charcoal-light); }
+  .label-gold { color: var(--gold); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 60px; }
+  .container-narrow { max-width: 860px; margin: 0 auto; padding: 0 60px; }
+
+  section { padding: 120px 0; }
+  section:nth-child(even) { background: #FAFAF7; }
+
+  /* ── SECTION HEADER ── */
+  .section-header { margin-bottom: 80px; }
+  .section-num { font-family: 'Cormorant Garamond', serif; font-size: 80px; font-weight: 300; color: rgba(28,28,26,0.06); line-height: 1; position: absolute; left: -20px; top: -20px; }
+  .section-header-inner { position: relative; padding-left: 0; }
+  .section-title { font-size: clamp(44px, 5vw, 72px); margin-top: 12px; }
+  .section-subtitle { font-size: 17px; color: var(--charcoal-light); max-width: 560px; margin-top: 20px; line-height: 1.7; }
+
+  /* ── DIVIDER ── */
+  .divider { width: 40px; height: 2px; background: var(--gold); margin: 20px 0; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: var(--cream);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #hero::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, rgba(196,146,42,0.04) 100%);
+    pointer-events: none;
+  }
+
+  .hero-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    margin-bottom: 80px;
+  }
+
+  .hero-label { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--charcoal-light); }
+
+  .hero-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .hero-tag {
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    border: 1px solid var(--border); padding: 6px 14px; border-radius: 2px;
+    color: var(--charcoal-light); font-family: 'DM Sans', sans-serif;
+  }
+
+  .hero-main {
+    padding: 0 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+  }
+
+  .hero-title-block {}
+  .hero-eyebrow { font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .hero-title { font-size: clamp(72px, 9vw, 130px); font-family: 'Cormorant Garamond', serif; font-weight: 300; line-height: 0.92; color: var(--charcoal); }
+  .hero-title em { font-style: italic; color: var(--charcoal-mid); }
+  .hero-tagline { font-size: 17px; color: var(--charcoal-light); margin-top: 28px; font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 22px; }
+
+  .hero-info-block { padding-bottom: 8px; }
+  .hero-desc { font-size: 16px; color: var(--charcoal-mid); line-height: 1.8; margin-bottom: 40px; max-width: 480px; }
+
+  .hero-specs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--border); }
+  .hero-spec { padding: 20px 0; border-bottom: 1px solid var(--border); }
+  .hero-spec:nth-child(odd) { padding-right: 24px; border-right: 1px solid var(--border); }
+  .hero-spec:nth-child(even) { padding-left: 24px; }
+  .spec-key { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--charcoal-light); margin-bottom: 6px; }
+  .spec-val { font-size: 14px; color: var(--charcoal); font-weight: 500; }
+
+  .scroll-hint { text-align: center; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--charcoal-light); margin-top: 80px; padding: 0 60px; }
+  .scroll-hint::after { content: ''; display: block; width: 1px; height: 40px; background: var(--charcoal-light); margin: 12px auto 0; opacity: 0.4; }
+
+  /* ── STATS GRID ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin: 60px 0; }
+  .stat-item { padding: 32px 24px; border-right: 1px solid var(--border); text-align: left; }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: var(--charcoal); line-height: 1; margin-bottom: 8px; }
+  .stat-label-upper { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--charcoal-light); margin-bottom: 4px; }
+  .stat-desc { font-size: 12px; color: var(--charcoal-light); }
+
+  /* ── PROBLEM BODY ── */
+  .problem-body { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; margin-top: 60px; }
+  .problem-body p { font-size: 15px; color: var(--charcoal-mid); line-height: 1.85; }
+  .problem-body p + p { margin-top: 20px; }
+  em.gold { font-style: italic; color: var(--gold); }
+
+  /* ── HEURISTIC LIST ── */
+  .heuristic-list { display: flex; flex-direction: column; gap: 0; }
+  .heuristic-item { display: grid; grid-template-columns: 100px 1fr 160px; gap: 40px; align-items: start; padding: 36px 0; border-bottom: 1px solid var(--border); }
+  .heuristic-item:first-child { border-top: 1px solid var(--border); }
+  .severity-badge { display: inline-block; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; padding: 5px 10px; border-radius: 2px; font-weight: 600; margin-top: 4px; }
+  .critical { background: var(--red-pale); color: var(--red-critical); border: 1px solid rgba(192,57,43,0.15); }
+  .moderate { background: var(--amber-pale); color: #B45309; border: 1px solid rgba(228,160,32,0.2); }
+  .low { background: var(--green-pale); color: var(--green); border: 1px solid rgba(45,122,95,0.2); }
+  .heuristic-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--charcoal); margin-bottom: 10px; }
+  .heuristic-desc { font-size: 14px; color: var(--charcoal-light); line-height: 1.7; }
+  .ux-law { font-size: 11px; letter-spacing: 0.05em; color: var(--charcoal-light); text-align: right; line-height: 1.6; margin-top: 4px; }
+  .ux-law strong { display: block; font-size: 12px; color: var(--charcoal-mid); font-weight: 500; margin-bottom: 2px; }
+
+  /* ── INSIGHT QUOTE ── */
+  .insight-quote { border-left: 3px solid var(--charcoal); padding: 32px 48px; background: var(--cream-dark); margin-top: 60px; border-radius: 0 4px 4px 0; }
+  .insight-quote blockquote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 26px; font-weight: 300; color: var(--charcoal); line-height: 1.5; }
+  .insight-quote cite { display: block; margin-top: 16px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--charcoal-light); font-style: normal; }
+
+  /* ── COMPETITIVE TABLE ── */
+  .comp-table-wrap { overflow-x: auto; margin-top: 60px; }
+  .comp-table { width: 100%; border-collapse: collapse; }
+  .comp-table th { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--charcoal-light); padding: 16px 20px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 500; }
+  .comp-table th:first-child { text-align: left; }
+  .comp-table th.highlight { color: var(--gold); font-weight: 600; }
+  .comp-table td { padding: 16px 20px; text-align: center; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--charcoal-light); }
+  .comp-table td:first-child { text-align: left; font-size: 14px; color: var(--charcoal); font-weight: 400; }
+  .comp-table tr:hover td { background: rgba(196,146,42,0.03); }
+  .check { color: var(--charcoal); font-size: 16px; }
+  .cross { color: var(--border); font-size: 16px; }
+  .half { color: var(--amber); font-size: 14px; }
+
+  .opportunity-box { background: var(--gold-pale); border: 1px solid rgba(196,146,42,0.2); border-radius: 4px; padding: 32px 40px; margin-top: 32px; }
+  .opportunity-box h4 { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--gold); margin-bottom: 12px; }
+  .opportunity-box p { font-size: 14px; color: var(--charcoal-mid); line-height: 1.75; }
+
+  /* ── PERSONAS ── */
+  .personas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 60px; }
+  .persona-card { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: white; }
+  .persona-img { height: 200px; background: linear-gradient(135deg, #8BA5B5, #6B8FA3); position: relative; display: flex; align-items: flex-end; padding: 20px; }
+  .persona-img-2 { background: linear-gradient(135deg, #8B9B85, #6B7F65); }
+  .persona-img-3 { background: linear-gradient(135deg, #B5A08B, #9A856B); }
+  .persona-img-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%); }
+  .persona-name { position: relative; z-index: 1; }
+  .persona-name h3 { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: white; line-height: 1; }
+  .persona-name span { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.7); }
+  .persona-body { padding: 24px; }
+  .persona-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; color: var(--charcoal-mid); line-height: 1.6; margin-bottom: 16px; border-left: 2px solid var(--gold); padding-left: 14px; }
+  .persona-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+  .persona-tag { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--border); padding: 4px 10px; border-radius: 2px; color: var(--charcoal-light); }
+  .persona-section-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; font-weight: 600; }
+  .persona-list { list-style: none; }
+  .persona-list li { font-size: 13px; color: var(--charcoal-mid); padding: 3px 0; padding-left: 14px; position: relative; }
+  .persona-list li::before { content: '→'; position: absolute; left: 0; color: var(--charcoal-light); font-size: 11px; }
+  .persona-frustrations li::before { content: '!'; color: var(--red-critical); font-weight: 600; }
+  .persona-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ── JOURNEY MAP ── */
+  .journey-table { width: 100%; border-collapse: collapse; margin-top: 60px; }
+  .journey-table th { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; padding: 14px 16px; text-align: center; border: 1px solid var(--border); background: var(--cream-dark); color: var(--charcoal-light); }
+  .journey-table th.stage-col { background: var(--charcoal); color: white; }
+  .journey-table td { padding: 16px; border: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+  .journey-table td.row-label { background: var(--cream-dark); font-weight: 600; font-size: 13px; color: var(--charcoal); text-align: center; }
+  .journey-pain { border-left: 3px solid var(--red-critical); padding-left: 10px; color: var(--charcoal-mid); }
+  .journey-opp { border-left: 3px solid var(--gold); padding-left: 10px; color: var(--charcoal-mid); font-weight: 500; }
+  .emotion-dots { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-neutral { background: #ccc; }
+  .dot-curious { background: var(--amber); }
+  .dot-engaged { background: var(--green); }
+  .dot-confident { background: var(--green); }
+  .dot-satisfied { background: var(--green); }
+  .dot-loyal { background: var(--green); }
+  .emotion-label { font-size: 12px; color: var(--charcoal-mid); text-align: center; }
+
+  /* ── IA / SITEMAP ── */
+  .sitemap-root { text-align: center; margin-bottom: 32px; }
+  .sitemap-root-node { display: inline-block; background: var(--charcoal); color: white; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; padding: 14px 32px; border-radius: 3px; font-weight: 500; }
+  .sitemap-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 60px; }
+  .sitemap-col { border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .sitemap-col-header { background: var(--cream-dark); padding: 14px 16px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); }
+  .sitemap-col-header span { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+  .sitemap-icon { font-size: 16px; }
+  .sitemap-item { padding: 10px 16px; font-size: 12px; color: var(--charcoal-mid); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+  .sitemap-item:last-child { border-bottom: none; }
+  .sitemap-item::before { content: 'L'; font-size: 10px; color: var(--charcoal-light); transform: scaleX(-1); display: inline-block; }
+
+  /* ── USER FLOWS ── */
+  .flows-list { display: flex; flex-direction: column; gap: 32px; margin-top: 60px; }
+  .flow-item { border: 1px solid var(--border); border-radius: 4px; padding: 32px; background: white; }
+  .flow-label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; font-weight: 600; }
+  .flow-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+  .flow-step { background: var(--cream-dark); border: 1px solid var(--border); border-radius: 3px; padding: 10px 16px; font-size: 13px; }
+  .flow-step strong { display: block; font-size: 12px; color: var(--charcoal); font-weight: 600; }
+  .flow-step span { display: block; font-size: 11px; color: var(--charcoal-light); margin-top: 2px; }
+  .flow-step.start { background: var(--green-pale); border-color: rgba(45,122,95,0.3); }
+  .flow-step.start strong { color: var(--green); }
+  .flow-step.end { background: var(--charcoal); border-color: var(--charcoal); }
+  .flow-step.end strong { color: white; }
+  .flow-step.end span { color: rgba(255,255,255,0.6); }
+  .flow-step.decision { background: var(--amber-pale); border-color: rgba(228,160,32,0.3); border-radius: 0; transform: rotate(0); }
+  .flow-step.decision strong { color: #B45309; }
+  .flow-arrow { color: var(--charcoal-light); margin: 0 8px; font-size: 16px; }
+
+  /* ── DESIGN SYSTEM ── */
+  .ds-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 60px; }
+  .ds-section { }
+  .ds-section-title { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-weight: 600; }
+
+  /* Colors */
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-chip { border-radius: 3px; overflow: hidden; flex: 1; min-width: 80px; }
+  .color-swatch { height: 56px; }
+  .color-info { padding: 8px 10px; background: white; border: 1px solid var(--border); border-top: none; }
+  .color-name { font-size: 11px; font-weight: 600; color: var(--charcoal); }
+  .color-hex { font-size: 10px; color: var(--charcoal-light); font-family: monospace; }
+
+  /* Typography */
+  .type-specimen { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .type-specimen:last-child { border-bottom: none; }
+  .type-meta { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--charcoal-light); margin-bottom: 8px; }
+  .type-sample-display { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; line-height: 1.1; }
+  .type-sample-serif { font-family: 'DM Serif Display', serif; font-size: 28px; }
+  .type-sample-body { font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--charcoal-mid); }
+  .type-sample-label { font-family: 'DM Sans', sans-serif; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--charcoal-light); font-weight: 500; }
+
+  /* Spacing */
+  .spacing-scale { display: flex; flex-direction: column; gap: 12px; }
+  .spacing-item { display: flex; align-items: center; gap: 16px; }
+  .spacing-bar-wrap { flex: 1; height: 20px; background: var(--cream-dark); border-radius: 2px; overflow: hidden; }
+  .spacing-bar { height: 100%; background: var(--gold); opacity: 0.7; }
+  .spacing-label { font-size: 11px; color: var(--charcoal-light); width: 80px; font-family: monospace; }
+  .spacing-val { font-size: 11px; color: var(--charcoal-mid); width: 40px; text-align: right; }
+
+  /* Components */
+  .components-showcase { display: flex; flex-direction: column; gap: 24px; }
+  .comp-group-label { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--charcoal-light); margin-bottom: 12px; }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--charcoal); color: white; padding: 12px 24px; border-radius: 2px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; border: none; letter-spacing: 0.02em; }
+  .btn-secondary { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--charcoal); padding: 11px 23px; border-radius: 2px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; border: 1px solid var(--charcoal); letter-spacing: 0.02em; }
+  .btn-gold { display: inline-flex; align-items: center; gap: 8px; background: var(--gold); color: white; padding: 12px 24px; border-radius: 2px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; border: none; letter-spacing: 0.02em; }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--charcoal-light); padding: 11px 23px; border-radius: 2px; font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; border: 1px solid var(--border); letter-spacing: 0.02em; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; font-weight: 600; }
+  .badge-dark { background: var(--charcoal); color: white; }
+  .badge-gold { background: var(--gold); color: white; }
+  .badge-outline { border: 1px solid var(--border); color: var(--charcoal-light); }
+  .badge-critical { background: var(--red-pale); color: var(--red-critical); border: 1px solid rgba(192,57,43,0.2); }
+  .badge-platform { background: #E50914; color: white; font-size: 9px; }
+  .badge-platform-disney { background: #113CCF; color: white; font-size: 9px; }
+  .badge-platform-prime { background: #00A8E0; color: white; font-size: 9px; }
+
+  .rating-display { display: flex; align-items: center; gap: 8px; }
+  .rating-star { color: var(--gold); font-size: 20px; }
+  .rating-num { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; }
+  .rating-sub { font-size: 11px; color: var(--charcoal-light); }
+
+  .card-preview { background: white; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; max-width: 200px; }
+  .card-thumb { height: 120px; background: linear-gradient(135deg, #3A3A37, #1C1C1A); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .card-body { padding: 12px; }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .card-meta { font-size: 11px; color: var(--charcoal-light); }
+
+  .mood-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--cream-dark); border: 1px solid var(--border); border-radius: 100px; padding: 8px 18px; font-size: 13px; color: var(--charcoal-mid); }
+  .mood-pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .icon-item { text-align: center; }
+  .icon-item span { font-size: 22px; display: block; margin-bottom: 4px; }
+  .icon-item p { font-size: 9px; color: var(--charcoal-light); letter-spacing: 0.05em; }
+
+  /* ── HI-FI SHOWCASE ── */
+  .hifi-showcase { margin-top: 60px; }
+  .hifi-screen { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 48px; box-shadow: var(--shadow); }
+  .hifi-caption { padding: 20px 24px; background: white; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .hifi-caption-title { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+  .hifi-caption-desc { font-size: 12px; color: var(--charcoal-light); }
+  .hifi-screen img { width: 100%; display: block; }
+
+  /* Mobile mockups */
+  .mobile-showcase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 60px; }
+  .mobile-frame { border-radius: 20px; background: var(--charcoal); padding: 12px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+  .mobile-screen { background: #111; border-radius: 12px; height: 400px; overflow: hidden; display: flex; flex-direction: column; }
+  .mobile-screen-content { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .mobile-nav-bar { height: 40px; background: rgba(255,255,255,0.05); display: flex; justify-content: space-around; align-items: center; padding: 0 16px; }
+  .mobile-nav-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+  .mobile-nav-dot.active { background: var(--gold); }
+
+  /* ── OUTCOMES ── */
+  .outcomes-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin: 60px 0; }
+  .outcome-item { padding: 40px 32px; border-right: 1px solid var(--border); }
+  .outcome-item:last-child { border-right: none; }
+  .outcome-num { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 300; line-height: 1; margin-bottom: 8px; }
+  .outcome-num.pos { color: var(--green); }
+  .outcome-num.neg { color: var(--red-critical); }
+  .outcome-metric { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--charcoal-light); margin-bottom: 6px; }
+  .outcome-desc { font-size: 13px; color: var(--charcoal-mid); margin-bottom: 4px; }
+  .outcome-via { font-size: 11px; color: var(--charcoal-light); font-style: italic; }
+
+  .learnings-list { display: flex; flex-direction: column; gap: 0; margin-top: 60px; }
+  .learning-item { display: grid; grid-template-columns: 60px 1fr; gap: 32px; padding: 36px 0; border-bottom: 1px solid var(--border); align-items: start; }
+  .learning-num { font-family: 'Cormorant Garamond', serif; font-size: 48px; font-weight: 300; color: rgba(28,28,26,0.08); line-height: 1; }
+  .learning-title { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--charcoal); margin-bottom: 10px; }
+  .learning-body { font-size: 14px; color: var(--charcoal-light); line-height: 1.8; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--charcoal); color: white; padding: 80px 0; }
+  .footer-inner { display: flex; justify-content: space-between; align-items: center; }
+  .footer-logo { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 300; letter-spacing: 0.1em; }
+  .footer-logo span { color: var(--gold); }
+  .footer-copy { font-size: 12px; color: rgba(255,255,255,0.3); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-link { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); text-decoration: none; }
+  .footer-niche { font-size: 11px; color: rgba(255,255,255,0.3); letter-spacing: 0.05em; margin-top: 8px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(245,242,237,0.95); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 60px; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 400; letter-spacing: 0.08em; color: var(--charcoal); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-link { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--charcoal-light); text-decoration: none; transition: color 0.2s; }
+  .nav-link:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.8s ease both; }
+  .fade-up-1 { animation-delay: 0.1s; }
+  .fade-up-2 { animation-delay: 0.2s; }
+  .fade-up-3 { animation-delay: 0.3s; }
+  .fade-up-4 { animation-delay: 0.4s; }
+
+  /* FULL WIDTH SECTION */
+  .full-width { background: var(--charcoal); color: white; padding: 100px 0; }
+  .full-width .label-gold { color: var(--gold-light); }
+  .full-width .section-title { color: white; }
+  .full-width .section-subtitle { color: rgba(255,255,255,0.5); }
+  .full-width .divider { background: var(--gold); }
+
+  @media (max-width: 900px) {
+    .container, .container-narrow { padding: 0 24px; }
+    nav { padding: 0 24px; }
+    .hero-main { grid-template-columns: 1fr; gap: 40px; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .personas-grid { grid-template-columns: 1fr; }
+    .ds-grid { grid-template-columns: 1fr; }
+    .outcomes-grid { grid-template-columns: repeat(2, 1fr); }
+    .sitemap-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Hisham Diab · UX/UI</div>
+  <div class="nav-links">
+    <a href="#overview" class="nav-link">Overview</a>
+    <a href="#research" class="nav-link">Research</a>
+    <a href="#personas" class="nav-link">Personas</a>
+    <a href="#ia" class="nav-link">IA</a>
+    <a href="#design-system" class="nav-link">Design System</a>
+    <a href="#hifi" class="nav-link">Hi-Fi</a>
+    <a href="#outcomes" class="nav-link">Outcomes</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- HERO -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-meta-bar fade-up">
+    <span class="hero-label">Case Study · UX/UI Design · 2025</span>
+    <div class="hero-tags">
+      <span class="hero-tag">UX Research</span>
+      <span class="hero-tag">UI Design</span>
+      <span class="hero-tag">Prototyping</span>
+      <span class="hero-tag">Mobile + Desktop</span>
+      <span class="hero-tag">6 Weeks</span>
+    </div>
+  </div>
+
+  <div class="hero-main">
+    <div class="hero-title-block fade-up fade-up-1">
+      <div class="hero-eyebrow">— IMDb Redesign Project</div>
+      <div class="hero-title">
+        IMDb<br><em>Redesign</em>
+      </div>
+      <div class="hero-tagline">From data warehouse to cinematic discovery platform.</div>
+    </div>
+
+    <div class="hero-info-block fade-up fade-up-2">
+      <p class="hero-desc">A full UX sprint redesigning IMDb's core experience — research, personas, information architecture, user flows, design system, and a production-grade interactive prototype across desktop and mobile.</p>
+      <div class="hero-specs">
+        <div class="hero-spec">
+          <div class="spec-key">Designer</div>
+          <div class="spec-val">Hisham Diab</div>
+        </div>
+        <div class="hero-spec">
+          <div class="spec-key">My Role</div>
+          <div class="spec-val">UX Research · UI Design · Prototype</div>
+        </div>
+        <div class="hero-spec">
+          <div class="spec-key">Duration</div>
+          <div class="spec-val">6 Weeks · Solo Project</div>
+        </div>
+        <div class="hero-spec">
+          <div class="spec-key">Tools</div>
+          <div class="spec-val">Figma · HTML/CSS · Research</div>
+        </div>
+        <div class="hero-spec">
+          <div class="spec-key">Deliverables</div>
+          <div class="spec-val">28 Desktop + 9 Mobile Screens</div>
+        </div>
+        <div class="hero-spec">
+          <div class="spec-key">New Features</div>
+          <div class="spec-val">8 — All Research-Backed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint fade-up fade-up-3">Scroll</div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 01 · PROJECT OVERVIEW -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="overview">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-header-inner" style="position:relative">
+        <div class="label label-gold">01 · Project Overview</div>
+        <div class="divider"></div>
+        <h2 class="display section-title">The Problem<br><span class="display-italic">Worth Solving</span></h2>
+        <p class="section-subtitle">IMDb is the world's largest film database — 200M+ users, backed by Amazon, the most comprehensive entertainment dataset ever assembled. Yet it is losing the generation that will define the next decade of media consumption.</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">200M+</div>
+        <div class="stat-label-upper">Monthly Users</div>
+        <div class="stat-desc">Global audience</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8.7M+</div>
+        <div class="stat-label-upper">Titles in DB</div>
+        <div class="stat-desc">Films, series, docs</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">28</div>
+        <div class="stat-label-upper">Desktop Screens</div>
+        <div class="stat-desc">Full prototype</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">9</div>
+        <div class="stat-label-upper">Mobile Screens</div>
+        <div class="stat-desc">iOS app design</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">8</div>
+        <div class="stat-label-upper">New Features</div>
+        <div class="stat-desc">All research-backed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">6wk</div>
+        <div class="stat-label-upper">Sprint Duration</div>
+        <div class="stat-desc">Full UX process</div>
+      </div>
+    </div>
+
+    <div class="problem-body">
+      <div>
+        <p>Gen Z discovers films through TikTok's FYP. They manage watchlists in Notes apps. They share opinions on Letterboxd. They find streaming availability on JustWatch. IMDb — theoretically the one platform that could serve all these needs — gets used only to check a rating, then abandoned.</p>
+        <p>This project asks a simple question: <em class="gold">What if IMDb actually designed for the way people experience film?</em></p>
+      </div>
+      <div>
+        <p>The redesign is not about cosmetics. It is a fundamental rethinking of IMDb's product strategy — from a database you query to a platform that understands you, discovers with you, and helps you decide what to watch in under 60 seconds.</p>
+        <p>The result: a full UX sprint covering research, competitive analysis, personas, IA, user flows, and a production-grade interactive prototype across desktop and mobile — built with the exact colour palette and typography specified in the design brief.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 02 · UX RESEARCH -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="research">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">02 · UX Research</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">What's Broken<br><span class="display-italic">&amp; Why It Matters</span></h2>
+      <p class="section-subtitle">Heuristic evaluation, competitive analysis, and secondary research revealed eight core problems — each mapped to a severity level and a UX law.</p>
+    </div>
+
+    <div class="heuristic-list">
+      <div class="heuristic-item">
+        <div><span class="severity-badge critical">Critical</span></div>
+        <div>
+          <div class="heuristic-title">Discovery is Dead</div>
+          <div class="heuristic-desc">No mood-based filtering, no intelligent recommendations, no serendipity. IMDb functions as a catalog you already know — not a guide to what you don't know yet.</div>
+        </div>
+        <div class="ux-law"><strong>Hick's Law</strong>Too many paths,<br>no clear entry</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge critical">Critical</span></div>
+        <div>
+          <div class="heuristic-title">Cognitive Overload on Every Page</div>
+          <div class="heuristic-desc">Movie pages dump cast, crew, trivia, parental guides, reviews, and awards simultaneously — no hierarchy, no progressive disclosure, no breathing room.</div>
+        </div>
+        <div class="ux-law"><strong>Miller's Law</strong>No grouping or<br>disclosure</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge critical">Critical</span></div>
+        <div>
+          <div class="heuristic-title">The Decision Paradox</div>
+          <div class="heuristic-desc">IMDb's core job: help me decide what to watch. Yet there is no "worth watching" verdict, no streaming availability, no single CTA. Users leave to Google the answer.</div>
+        </div>
+        <div class="ux-law"><strong>Peak-End Rule</strong>Journey ends in<br>frustration</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge critical">Critical</span></div>
+        <div>
+          <div class="heuristic-title">Aggressive, Disruptive Advertising</div>
+          <div class="heuristic-desc">Ad density is among the highest of any media platform. Ads interrupt reading, hijack scroll, and break mobile layouts — alienating exactly the premium users advertisers want.</div>
+        </div>
+        <div class="ux-law"><strong>Aesthetic-Usability Effect</strong>Perceived quality<br>collapses</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge moderate">Moderate</span></div>
+        <div>
+          <div class="heuristic-title">Zero Meaningful Personalisation</div>
+          <div class="heuristic-desc">The homepage is identical for a first-timer and a 10-year power user. Ratings and watchlists are collected but barely leveraged. The platform knows you but acts like it doesn't.</div>
+        </div>
+        <div class="ux-law"><strong>Recognition over Recall</strong>No personalised<br>shortcuts</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge moderate">Moderate</span></div>
+        <div>
+          <div class="heuristic-title">No Community or Social Layer</div>
+          <div class="heuristic-desc">Reviews exist in isolation. No way to follow critics you trust or see friends' activity. Letterboxd built its entire competitive advantage on this gap alone.</div>
+        </div>
+        <div class="ux-law"><strong>Social Proof Principle</strong>Missing entirely<br>from product</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge moderate">Moderate</span></div>
+        <div>
+          <div class="heuristic-title">Mobile is an Afterthought</div>
+          <div class="heuristic-desc">The mobile app compresses desktop content rather than rethinking it. Dense tables, small tap targets, horizontal overflow. Gen Z users abandon on first friction.</div>
+        </div>
+        <div class="ux-law"><strong>Fitts's Law</strong>Small targets,<br>poor reach zones</div>
+      </div>
+      <div class="heuristic-item">
+        <div><span class="severity-badge low">Low</span></div>
+        <div>
+          <div class="heuristic-title">Dated Visual Identity</div>
+          <div class="heuristic-desc">The yellow-black palette carries connotations from 2005. Gen Z describes IMDb as "functional but ugly." The brand has zero cultural currency with the next decade's audience.</div>
+        </div>
+        <div class="ux-law"><strong>Aesthetic-Usability Effect</strong>Negative brand<br>perception</div>
+      </div>
+    </div>
+
+    <div class="insight-quote">
+      <blockquote>"IMDb is data-rich but experience-poor. It knows everything about every film — and almost nothing about the person watching it."</blockquote>
+      <cite>— Hisham Diab · Research Synthesis</cite>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 02b · COMPETITIVE AUDIT -->
+<!-- ══════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">02b · Competitive Audit</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">Who Owns<br><span class="display-italic">Each Piece</span></h2>
+    </div>
+
+    <div class="comp-table-wrap">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>IMDb Now</th>
+            <th>Letterboxd</th>
+            <th>Rotten Tomatoes</th>
+            <th>JustWatch</th>
+            <th>Netflix</th>
+            <th class="highlight">IMDb Redesign</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Comprehensive Database</td><td><span class="check">✓</span></td><td><span class="half">◑</span></td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Modern UI / Gen Z Appeal</td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Community &amp; Social Layer</td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Mood-Based Discovery</td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Streaming Availability</td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Smart Watchlist / Playlists</td><td><span class="cross">✕</span></td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Film Diary</td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Quick Decision Box</td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>AI Personalisation</td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+          <tr><td>Mobile-First Experience</td><td><span class="cross">✕</span></td><td><span class="half">◑</span></td><td><span class="cross">✕</span></td><td><span class="cross">✕</span></td><td><span class="check">✓</span></td><td><span class="check">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="opportunity-box">
+      <h4>The White Space — Golden Opportunity</h4>
+      <p>No single platform combines: comprehensive database + community + mood-based discovery + streaming availability + cinematic UI in one place. Each competitor owns one piece. The redesigned IMDb is the first platform to own all five simultaneously — and that is the unfair competitive advantage.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 03 · PERSONAS -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="personas">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">03 · User Personas</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">Who We're<br><span class="display-italic">Designing For</span></h2>
+      <p class="section-subtitle">Three distinct archetypes emerged from the research — each with fundamentally different needs, behaviours, and mental models around film discovery.</p>
+    </div>
+
+    <div class="personas-grid">
+      <!-- Persona 1 -->
+      <div class="persona-card">
+        <div class="persona-img">
+          <div class="persona-img-overlay"></div>
+          <div class="persona-name">
+            <h3>Nour, 22</h3>
+            <span>Gen Z Casual Viewer</span>
+          </div>
+        </div>
+        <div class="persona-body">
+          <div class="persona-quote">"I just want to find something good to watch tonight — without spending 20 minutes scrolling."</div>
+          <div class="persona-tags">
+            <span class="persona-tag">Gen Z</span>
+            <span class="persona-tag">TikTok Native</span>
+            <span class="persona-tag">Mood-Driven</span>
+            <span class="persona-tag">Mobile-First</span>
+          </div>
+          <div class="persona-section-label">Goals</div>
+          <ul class="persona-list">
+            <li>Find a film quickly by mood or vibe</li>
+            <li>See what friends are watching</li>
+            <li>Know exactly where to stream it</li>
+            <li>Share picks on social media</li>
+          </ul>
+          <div class="persona-divider"></div>
+          <div class="persona-section-label" style="color:var(--red-critical)">Frustrations</div>
+          <ul class="persona-list persona-frustrations">
+            <li>IMDb feels overwhelming and old</li>
+            <li>Can't search by vibe or emotion</li>
+            <li>No social layer to connect through</li>
+            <li>Ads destroy the mobile experience</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Persona 2 -->
+      <div class="persona-card">
+        <div class="persona-img persona-img-2">
+          <div class="persona-img-overlay"></div>
+          <div class="persona-name">
+            <h3>Khaled, 34</h3>
+            <span>Film Enthusiast</span>
+          </div>
+        </div>
+        <div class="persona-body">
+          <div class="persona-quote">"I need the full picture — director, cinematographer, trivia — before I commit to watching anything."</div>
+          <div class="persona-tags">
+            <span class="persona-tag">Millennial</span>
+            <span class="persona-tag">Film Buff</span>
+            <span class="persona-tag">Research-Driven</span>
+            <span class="persona-tag">Desktop</span>
+          </div>
+          <div class="persona-section-label">Goals</div>
+          <ul class="persona-list">
+            <li>Deep dive into credits &amp; production</li>
+            <li>Track viewing history accurately</li>
+            <li>Write and read quality reviews</li>
+            <li>Build curated lists by theme</li>
+          </ul>
+          <div class="persona-divider"></div>
+          <div class="persona-section-label" style="color:var(--red-critical)">Frustrations</div>
+          <ul class="persona-list persona-frustrations">
+            <li>Information scattered, hard to scan</li>
+            <li>Review section buried under ads</li>
+            <li>Watchlist has no organisation</li>
+            <li>No way to follow trusted critics</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Persona 3 -->
+      <div class="persona-card">
+        <div class="persona-img persona-img-3">
+          <div class="persona-img-overlay"></div>
+          <div class="persona-name">
+            <h3>Sara, 42</h3>
+            <span>Family Decision-Maker</span>
+          </div>
+        </div>
+        <div class="persona-body">
+          <div class="persona-quote">"Is this appropriate for my kids, and is it actually worth our Friday night together?"</div>
+          <div class="persona-tags">
+            <span class="persona-tag">Parent</span>
+            <span class="persona-tag">Decision-Focused</span>
+            <span class="persona-tag">Time-Poor</span>
+            <span class="persona-tag">Trust-Driven</span>
+          </div>
+          <div class="persona-section-label">Goals</div>
+          <ul class="persona-list">
+            <li>Quick age-appropriateness check</li>
+            <li>Reliable "worth watching" verdict</li>
+            <li>Find family-friendly options fast</li>
+            <li>Know which platform has it now</li>
+          </ul>
+          <div class="persona-divider"></div>
+          <div class="persona-section-label" style="color:var(--red-critical)">Frustrations</div>
+          <ul class="persona-list persona-frustrations">
+            <li>Parental guide buried very deep</li>
+            <li>Too much info, impossible to scan</li>
+            <li>No family filter on discovery</li>
+            <li>Ads inappropriate for family use</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 03b · JOURNEY MAP -->
+<!-- ══════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">03b · User Journey Map</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">Nour's Journey —<br><span class="display-italic">"Find Something Tonight"</span></h2>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="journey-table" style="min-width:900px">
+        <thead>
+          <tr>
+            <th class="stage-col" style="width:110px">Stage</th>
+            <th>Trigger</th>
+            <th>Discovery</th>
+            <th>Evaluation</th>
+            <th>Decision</th>
+            <th>Action</th>
+            <th>Post-Watch</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Action</td>
+            <td>Bored — picks up phone</td>
+            <td>Opens IMDb, sees Mood Picker</td>
+            <td>Browses Thrilling film cards</td>
+            <td>Taps film, reads Decision Box</td>
+            <td>Taps "Watch on Prime"</td>
+            <td>Returns to log film + rate</td>
+          </tr>
+          <tr>
+            <td class="row-label">Emotion</td>
+            <td>
+              <div class="emotion-label">Neutral</div>
+              <div class="emotion-dots"><span class="dot dot-neutral"></span><span class="dot dot-neutral"></span><span class="dot dot-neutral"></span></div>
+            </td>
+            <td>
+              <div class="emotion-label">Curious</div>
+              <div class="emotion-dots"><span class="dot dot-curious"></span><span class="dot dot-curious"></span><span class="dot dot-curious"></span></div>
+            </td>
+            <td>
+              <div class="emotion-label">Engaged</div>
+              <div class="emotion-dots"><span class="dot dot-engaged"></span><span class="dot dot-engaged"></span><span class="dot dot-engaged"></span></div>
+            </td>
+            <td>
+              <div class="emotion-label">Confident</div>
+              <div class="emotion-dots"><span class="dot dot-confident"></span><span class="dot dot-confident"></span><span class="dot dot-confident"></span></div>
+            </td>
+            <td>
+              <div class="emotion-label">Satisfied</div>
+              <div class="emotion-dots"><span class="dot dot-satisfied"></span><span class="dot dot-satisfied"></span><span class="dot dot-satisfied"></span></div>
+            </td>
+            <td>
+              <div class="emotion-label">Loyal</div>
+              <div class="emotion-dots"><span class="dot dot-loyal"></span><span class="dot dot-loyal"></span><span class="dot dot-loyal"></span></div>
+            </td>
+          </tr>
+          <tr>
+            <td class="row-label">Pain (Now)</td>
+            <td><div class="journey-pain">No reason to open IMDb</div></td>
+            <td><div class="journey-pain">Generic homepage, no mood entry</div></td>
+            <td><div class="journey-pain">Cluttered cards, no vibe filter</div></td>
+            <td><div class="journey-pain">Decision data scattered across page</div></td>
+            <td><div class="journey-pain">No streaming link — must Google</div></td>
+            <td><div class="journey-pain">No diary or post-watch loop</div></td>
+          </tr>
+          <tr>
+            <td class="row-label">Opportunity</td>
+            <td><div class="journey-opp">Push: "What are you watching tonight?"</div></td>
+            <td><div class="journey-opp">Mood Picker as primary home CTA</div></td>
+            <td><div class="journey-opp">Cinematic mood cards + count</div></td>
+            <td><div class="journey-opp">Sticky Quick Decision Box</div></td>
+            <td><div class="journey-opp">1-tap streaming redirect</div></td>
+            <td><div class="journey-opp">Film Diary prompt + share card</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 04 · IA + USER FLOWS -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="ia">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">04 · Information Architecture</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">Site Map &amp;<br><span class="display-italic">User Flows</span></h2>
+      <p class="section-subtitle">The new IA reorganises IMDb around user intent rather than data categories — shifting from "what exists" to "what do you need right now?"</p>
+    </div>
+
+    <div class="sitemap-root">
+      <div class="sitemap-root-node">IMDb Redesign</div>
+    </div>
+
+    <div class="sitemap-grid">
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">🏠</span><span>Home</span></div>
+        <div class="sitemap-item">Mood Picker</div>
+        <div class="sitemap-item">Trending</div>
+        <div class="sitemap-item">Personalised Feed</div>
+        <div class="sitemap-item">Friends Activity</div>
+        <div class="sitemap-item">New Releases</div>
+      </div>
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">🔍</span><span>Search</span></div>
+        <div class="sitemap-item">Smart Search Bar</div>
+        <div class="sitemap-item">Autocomplete</div>
+        <div class="sitemap-item">Advanced Filters</div>
+        <div class="sitemap-item">Results Grid</div>
+        <div class="sitemap-item">Search History</div>
+      </div>
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">🎬</span><span>Film Page</span></div>
+        <div class="sitemap-item">Hero + Decision Box</div>
+        <div class="sitemap-item">Tab: Overview</div>
+        <div class="sitemap-item">Tab: Cast &amp; Crew</div>
+        <div class="sitemap-item">Tab: Reviews</div>
+        <div class="sitemap-item">Tab: Media</div>
+        <div class="sitemap-item">Where to Watch</div>
+      </div>
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">📚</span><span>Library</span></div>
+        <div class="sitemap-item">Smart Playlists</div>
+        <div class="sitemap-item">Film Diary</div>
+        <div class="sitemap-item">My Ratings</div>
+        <div class="sitemap-item">Custom Lists</div>
+        <div class="sitemap-item">Statistics</div>
+      </div>
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">🧭</span><span>Discover</span></div>
+        <div class="sitemap-item">Mood Categories</div>
+        <div class="sitemap-item">Genre Browse</div>
+        <div class="sitemap-item">Decade Explorer</div>
+        <div class="sitemap-item">Awards &amp; Festivals</div>
+        <div class="sitemap-item">IMDb Charts</div>
+      </div>
+      <div class="sitemap-col">
+        <div class="sitemap-col-header"><span class="sitemap-icon">👤</span><span>Profile</span></div>
+        <div class="sitemap-item">Public Profile</div>
+        <div class="sitemap-item">AI Taste Profile</div>
+        <div class="sitemap-item">Following / Followers</div>
+        <div class="sitemap-item">Reviews Written</div>
+        <div class="sitemap-item">Settings</div>
+      </div>
+    </div>
+
+    <!-- User Flows -->
+    <div style="margin-top: 80px;">
+      <div class="label label-gold" style="margin-bottom: 32px;">User Flows</div>
+
+      <div class="flows-list">
+        <div class="flow-item">
+          <div class="flow-label">Flow 01 — Mood-Based Discovery</div>
+          <div class="flow-steps">
+            <div class="flow-step start"><strong>Open App</strong><span>Home</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Mood Picker</strong><span>"Tonight I feel..."</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Select Mood</strong><span>e.g. Thrilling</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Results Feed</strong><span>Curated grid</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Film Page</strong><span>Decision Box</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step decision"><strong>Interested?</strong></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step end"><strong>Watch / Add List</strong><span>Decision made ✓</span></div>
+          </div>
+        </div>
+
+        <div class="flow-item">
+          <div class="flow-label">Flow 02 — Film Evaluation &amp; Decision</div>
+          <div class="flow-steps">
+            <div class="flow-step start"><strong>Film Page</strong><span>Any entry</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Quick Decision Box</strong><span>Rating · Runtime · Platform</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step decision"><strong>Decided?</strong></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Read Reviews</strong><span>If undecided</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Watch Trailer</strong><span>Media tab</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step end"><strong>Watch Now</strong><span>1-Tap ✓</span></div>
+          </div>
+        </div>
+
+        <div class="flow-item">
+          <div class="flow-label">Flow 03 — Smart Watchlist / Playlist Creation</div>
+          <div class="flow-steps">
+            <div class="flow-step start"><strong>My Library</strong><span>Tab</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Playlists Tab</strong></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Create Playlist</strong><span>Name + Cover</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Add Films</strong><span>Search within</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Schedule</strong><span>Optional</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step end"><strong>Share / Save</strong><span>Playlist live ✓</span></div>
+          </div>
+        </div>
+
+        <div class="flow-item">
+          <div class="flow-label">Flow 04 — Post-Watch Film Diary</div>
+          <div class="flow-steps">
+            <div class="flow-step start"><strong>Finish Film</strong><span>External</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Push Notification</strong><span>"How was it?"</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Rate Film</strong><span>Stars</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Write Note</strong><span>Optional</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Diary Saved</strong><span>My Library</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step end"><strong>Share Card</strong><span>Social ✓</span></div>
+          </div>
+        </div>
+
+        <div class="flow-item">
+          <div class="flow-label">Flow 05 — New User Onboarding &amp; Taste Setup</div>
+          <div class="flow-steps">
+            <div class="flow-step start"><strong>Sign Up</strong></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Pick Moods</strong><span>Favourite vibes</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Rate 5 Films</strong><span>Quick swipe</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Follow Friends</strong><span>Sync contacts</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><strong>Taste Profile</strong><span>AI built</span></div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step end"><strong>Personalised Home</strong><span>Ready ✓</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 05 · DESIGN SYSTEM -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="design-system" style="background: #FAFAF7;">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">05 · Design System</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">Cinematic<br><span class="display-italic">Design Language</span></h2>
+      <p class="section-subtitle">A complete token-based design system built for scalability — from colour and typography through to every interactive component.</p>
+    </div>
+
+    <div class="ds-grid">
+      <!-- COLORS -->
+      <div class="ds-section">
+        <div class="ds-section-title">Colour Palette</div>
+        <div class="color-row" style="margin-bottom:12px">
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#1C1C1A"></div>
+            <div class="color-info"><div class="color-name">Charcoal</div><div class="color-hex">#1C1C1A</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#3A3A37"></div>
+            <div class="color-info"><div class="color-name">Charcoal Mid</div><div class="color-hex">#3A3A37</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#6B6B65"></div>
+            <div class="color-info"><div class="color-name">Charcoal Light</div><div class="color-hex">#6B6B65</div></div>
+          </div>
+        </div>
+        <div class="color-row" style="margin-bottom:12px">
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#C4922A"></div>
+            <div class="color-info"><div class="color-name">Gold Primary</div><div class="color-hex">#C4922A</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#D4A84B"></div>
+            <div class="color-info"><div class="color-name">Gold Light</div><div class="color-hex">#D4A84B</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#F5EDD8"></div>
+            <div class="color-info"><div class="color-name">Gold Pale</div><div class="color-hex">#F5EDD8</div></div>
+          </div>
+        </div>
+        <div class="color-row">
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#F5F2ED"></div>
+            <div class="color-info"><div class="color-name">Cream</div><div class="color-hex">#F5F2ED</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#EDE9E2"></div>
+            <div class="color-info"><div class="color-name">Cream Dark</div><div class="color-hex">#EDE9E2</div></div>
+          </div>
+          <div class="color-chip">
+            <div class="color-swatch" style="background:#C0392B"></div>
+            <div class="color-info"><div class="color-name">Critical Red</div><div class="color-hex">#C0392B</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TYPOGRAPHY -->
+      <div class="ds-section">
+        <div class="ds-section-title">Typography Scale</div>
+        <div class="type-specimen">
+          <div class="type-meta">Display / Cormorant Garamond · 300</div>
+          <div class="type-sample-display">IMDb Redesign</div>
+        </div>
+        <div class="type-specimen">
+          <div class="type-meta">Serif / DM Serif Display · Regular</div>
+          <div class="type-sample-serif">Film Discovery</div>
+        </div>
+        <div class="type-specimen">
+          <div class="type-meta">Body / DM Sans · 400 · 16px / 1.7</div>
+          <div class="type-sample-body">Cinematic platform for modern audiences. Designed with intention.</div>
+        </div>
+        <div class="type-specimen">
+          <div class="type-meta">Label / DM Sans · 500 · 11px · 0.2em</div>
+          <div class="type-sample-label">Section Label · Upper</div>
+        </div>
+      </div>
+
+      <!-- SPACING -->
+      <div class="ds-section">
+        <div class="ds-section-title">Spacing Scale</div>
+        <div class="spacing-scale">
+          <div class="spacing-item">
+            <span class="spacing-label">--space-xs</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:6%"></div></div>
+            <span class="spacing-val">4px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-sm</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:12%"></div></div>
+            <span class="spacing-val">8px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-md</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:24%"></div></div>
+            <span class="spacing-val">16px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-lg</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:36%"></div></div>
+            <span class="spacing-val">24px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-xl</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:48%"></div></div>
+            <span class="spacing-val">32px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-2xl</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:72%"></div></div>
+            <span class="spacing-val">48px</span>
+          </div>
+          <div class="spacing-item">
+            <span class="spacing-label">--space-3xl</span>
+            <div class="spacing-bar-wrap"><div class="spacing-bar" style="width:90%"></div></div>
+            <span class="spacing-val">64px</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPONENTS -->
+      <div class="ds-section">
+        <div class="ds-section-title">Components</div>
+        <div class="components-showcase">
+          <div>
+            <div class="comp-group-label">Buttons</div>
+            <div class="btn-row">
+              <button class="btn-primary">▶ Watch Trailer</button>
+              <button class="btn-secondary">+ Add to Watchlist</button>
+            </div>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="btn-gold">Watch Now</button>
+              <button class="btn-ghost">Share</button>
+            </div>
+          </div>
+          <div>
+            <div class="comp-group-label">Badges &amp; Labels</div>
+            <div class="badge-row">
+              <span class="badge badge-dark">4K Ultra HD</span>
+              <span class="badge badge-gold">★ 8.9</span>
+              <span class="badge badge-outline">2h 49m</span>
+              <span class="badge badge-critical">Critical</span>
+            </div>
+            <div class="badge-row" style="margin-top:8px">
+              <span class="badge badge-platform">NETFLIX</span>
+              <span class="badge badge-platform-disney">DISNEY+</span>
+              <span class="badge badge-platform-prime">PRIME VIDEO</span>
+            </div>
+          </div>
+          <div>
+            <div class="comp-group-label">Rating Display</div>
+            <div class="rating-display">
+              <span class="rating-star">★</span>
+              <span class="rating-num">8.9</span>
+              <div><div class="rating-sub">IMDb Rating</div><div class="rating-sub">1.2M votes</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="comp-group-label">Mood Pills</div>
+            <div class="mood-pill-row">
+              <span class="mood-pill">💔 Bittersweet</span>
+              <span class="mood-pill">😱 Thrilling</span>
+              <span class="mood-pill">😂 Feel Good</span>
+              <span class="mood-pill">🌙 Late Night</span>
+            </div>
+          </div>
+          <div>
+            <div class="comp-group-label">Film Card</div>
+            <div class="card-preview">
+              <div class="card-thumb">🎬</div>
+              <div class="card-body">
+                <div class="card-title">Spider-Man: Noir</div>
+                <div class="card-meta">★ 8.9 · 2026 · Action</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ICONS -->
+      <div class="ds-section" style="grid-column: 1 / -1;">
+        <div class="ds-section-title">Iconography</div>
+        <div class="icon-grid">
+          <div class="icon-item"><span>🏠</span><p>Home</p></div>
+          <div class="icon-item"><span>🔍</span><p>Search</p></div>
+          <div class="icon-item"><span>🎬</span><p>Film</p></div>
+          <div class="icon-item"><span>📚</span><p>Library</p></div>
+          <div class="icon-item"><span>🧭</span><p>Discover</p></div>
+          <div class="icon-item"><span>👤</span><p>Profile</p></div>
+          <div class="icon-item"><span>❤️</span><p>Watchlist</span></div>
+          <div class="icon-item"><span>⭐</span><p>Rating</p></div>
+          <div class="icon-item"><span>▶️</span><p>Play</p></div>
+          <div class="icon-item"><span>📅</span><p>Diary</p></div>
+          <div class="icon-item"><span>🔔</span><p>Notify</p></div>
+          <div class="icon-item"><span>↗️</span><p>Share</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 06 · HI-FI SCREENS -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="hifi">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">06 · Hi-Fi Prototype</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">The Final<br><span class="display-italic">Experience</span></h2>
+      <p class="section-subtitle">Production-grade screens built in HTML/CSS and Figma — every decision traceable to a research insight.</p>
+    </div>
+
+    <div class="hifi-showcase">
+      <!-- Homepage -->
+      <div class="hifi-screen">
+        <div style="background: #111; padding: 20px; text-align:center; min-height:500px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:24px;">
+          <!-- Mini recreation of the homepage feel -->
+          <div style="width:100%; max-width:800px; text-align:left;">
+            <!-- Hero section mini -->
+            <div style="background: linear-gradient(135deg, #1a1a18 0%, #0d0d0c 100%); border-radius:8px; padding:40px; margin-bottom:20px; position:relative; overflow:hidden; min-height:220px; display:flex; flex-direction:column; justify-content:flex-end;">
+              <div style="position:absolute; top:0; left:0; right:0; bottom:0; background: radial-gradient(ellipse at 70% 50%, rgba(196,146,42,0.08) 0%, transparent 70%);"></div>
+              <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                <span style="background:#C4922A; color:white; font-size:9px; letter-spacing:0.1em; padding:3px 8px; border-radius:2px; font-family:'DM Sans',sans-serif; font-weight:600;">FEATURED ★ 8.9</span>
+              </div>
+              <div style="font-family:'Cormorant Garamond',serif; font-size:32px; color:white; font-weight:300; line-height:1.1; margin-bottom:8px;">Nic Cage Is "Spider-Man Noir"</div>
+              <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+                <span style="border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.6); font-size:10px; padding:3px 10px; border-radius:2px; font-family:'DM Sans',sans-serif;">4K ULTRA HD</span>
+                <span style="border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.6); font-size:10px; padding:3px 10px; border-radius:2px; font-family:'DM Sans',sans-serif;">2h 49m</span>
+                <span style="border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.6); font-size:10px; padding:3px 10px; border-radius:2px; font-family:'DM Sans',sans-serif;">2026</span>
+                <span style="border:1px solid rgba(255,255,255,0.2); color:rgba(255,255,255,0.6); font-size:10px; padding:3px 10px; border-radius:2px; font-family:'DM Sans',sans-serif;">Marvel Adventure</span>
+              </div>
+              <div style="display:flex; gap:12px;">
+                <button style="background:white; color:#1C1C1A; border:none; padding:10px 20px; font-size:12px; font-family:'DM Sans',sans-serif; font-weight:600; border-radius:2px; cursor:pointer;">▶ Watch Trailer</button>
+                <button style="background:transparent; color:white; border:1px solid rgba(255,255,255,0.4); padding:10px 20px; font-size:12px; font-family:'DM Sans',sans-serif; border-radius:2px; cursor:pointer;">+ Add to Watchlist</button>
+              </div>
+            </div>
+            <!-- What do you feel -->
+            <div style="margin-bottom:16px;">
+              <div style="color:white; font-family:'DM Serif Display',serif; font-size:18px; margin-bottom:12px;">What Do You Feel Tonight?</div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white; font-size:11px; padding:10px 16px; border-radius:4px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer;">💔 Bittersweet</span>
+                <span style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white; font-size:11px; padding:10px 16px; border-radius:4px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer;">🌙 Late Night</span>
+                <span style="background:rgba(196,146,42,0.15); border:1px solid rgba(196,146,42,0.3); color:#C4922A; font-size:11px; padding:10px 16px; border-radius:4px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer;">😱 Thrilling</span>
+                <span style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white; font-size:11px; padding:10px 16px; border-radius:4px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer;">💭 Thoughtful</span>
+                <span style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); color:white; font-size:11px; padding:10px 16px; border-radius:4px; font-family:'DM Sans',sans-serif; display:flex; align-items:center; gap:6px; cursor:pointer;">😂 Feel Good</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hifi-caption">
+          <div>
+            <div class="hifi-caption-title">Homepage — Hero + Mood Picker</div>
+            <div class="hifi-caption-desc">Cinematic hero with contextual metadata + mood-first discovery replacing generic genre navigation</div>
+          </div>
+          <span class="label">Screen 01 / 28</span>
+        </div>
+      </div>
+
+      <!-- Film Page Decision Box -->
+      <div class="hifi-screen">
+        <div style="background:#111; padding:32px; display:grid; grid-template-columns:1fr 1fr; gap:24px; min-height:360px;">
+          <div>
+            <div style="background:linear-gradient(135deg,#2a2a27,#111); border-radius:8px; height:240px; display:flex; align-items:center; justify-content:center; font-size:48px;">🎬</div>
+          </div>
+          <div style="color:white; display:flex; flex-direction:column; justify-content:center; gap:16px;">
+            <div style="font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300;">Spider-Man: Noir</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="color:#C4922A; font-size:24px; font-family:'Cormorant Garamond',serif; font-weight:300;">★ 8.9</span>
+              <span style="color:rgba(255,255,255,0.4); font-size:12px;">1.2M votes</span>
+            </div>
+            <!-- Decision Box -->
+            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:6px; padding:20px;">
+              <div style="font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#C4922A; margin-bottom:12px; font-family:'DM Sans',sans-serif; font-weight:600;">Quick Decision</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;">
+                <div style="text-align:center;">
+                  <div style="font-size:18px; color:white; font-family:'Cormorant Garamond',serif;">★ 8.9</div>
+                  <div style="font-size:9px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; font-family:'DM Sans',sans-serif;">Rating</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:18px; color:white; font-family:'Cormorant Garamond',serif;">2h49</div>
+                  <div style="font-size:9px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; font-family:'DM Sans',sans-serif;">Runtime</div>
+                </div>
+                <div style="text-align:center;">
+                  <div style="font-size:18px; color:white; font-family:'Cormorant Garamond',serif;">TV-MA</div>
+                  <div style="font-size:9px; color:rgba(255,255,255,0.4); letter-spacing:0.1em; text-transform:uppercase; font-family:'DM Sans',sans-serif;">Rating</div>
+                </div>
+              </div>
+              <button style="width:100%; background:#C4922A; color:white; border:none; padding:12px; font-size:13px; font-family:'DM Sans',sans-serif; font-weight:600; border-radius:3px; cursor:pointer; letter-spacing:0.05em;">▶ Watch on Prime Video</button>
+            </div>
+          </div>
+        </div>
+        <div class="hifi-caption">
+          <div>
+            <div class="hifi-caption-title">Film Page — Quick Decision Box</div>
+            <div class="hifi-caption-desc">Sticky decision module: rating + runtime + platform + 1-tap streaming — eliminates the "leave to Google" behaviour</div>
+          </div>
+          <span class="label">Screen 06 / 28</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- 07 · OUTCOMES + LEARNINGS -->
+<!-- ══════════════════════════════════════════════ -->
+<section id="outcomes">
+  <div class="container">
+    <div class="section-header">
+      <div class="label label-gold">06 · Expected Outcomes</div>
+      <div class="divider"></div>
+      <h2 class="display section-title">What Success<br><span class="display-italic">Looks Like</span></h2>
+      <p class="section-subtitle">Based on industry benchmarks from comparable product redesigns, these outcomes are achievable within 12 months of a phased launch.</p>
+    </div>
+
+    <div class="outcomes-grid">
+      <div class="outcome-item">
+        <div class="outcome-num pos">+40%</div>
+        <div class="outcome-metric">Session Duration</div>
+        <div class="outcome-desc">Average time per visit</div>
+        <div class="outcome-via">Via Mood + Discovery</div>
+      </div>
+      <div class="outcome-item">
+        <div class="outcome-num pos">+60%</div>
+        <div class="outcome-metric">Mobile Retention D30</div>
+        <div class="outcome-desc">30-day return rate</div>
+        <div class="outcome-via">Via Film Diary + Social</div>
+      </div>
+      <div class="outcome-item">
+        <div class="outcome-num neg">−30%</div>
+        <div class="outcome-metric">Bounce Rate</div>
+        <div class="outcome-desc">Immediate exits</div>
+        <div class="outcome-via">Via Quick Decision Box</div>
+      </div>
+      <div class="outcome-item">
+        <div class="outcome-num pos">+25%</div>
+        <div class="outcome-metric">Watchlist Engagement</div>
+        <div class="outcome-desc">Active list users</div>
+        <div class="outcome-via">Via Smart Playlists</div>
+      </div>
+    </div>
+
+    <!-- Key Learnings -->
+    <div style="margin-top:40px">
+      <div class="label label-gold" style="margin-bottom:32px">Key Learnings</div>
+      <div class="learnings-list">
+        <div class="learning-item">
+          <div class="learning-num">01</div>
+          <div>
+            <div class="learning-title">Emotion is a Valid Navigation System</div>
+            <div class="learning-body">The insight that mood should be the primary entry to discovery came from observing how people actually talk about wanting to watch something. Nobody says "I want a genre-drama film." They say "I want something that makes me feel something." Design should meet users in their natural language.</div>
+          </div>
+        </div>
+        <div class="learning-item">
+          <div class="learning-num">02</div>
+          <div>
+            <div class="learning-title">The Competition Gap is a Design Opportunity</div>
+            <div class="learning-body">Running a structured competitive audit revealed that every competitor excels at one thing and fails at everything else. IMDb's actual competitive moat — its database — is underutilised. The opportunity was not to build something new, but to use what already exists in a smarter, more human way.</div>
+          </div>
+        </div>
+        <div class="learning-item">
+          <div class="learning-num">03</div>
+          <div>
+            <div class="learning-title">One Clear Question Per Screen</div>
+            <div class="learning-body">The biggest structural failure of current IMDb is asking users to answer multiple questions simultaneously on every screen. The redesign enforces a single primary question per view: "What do you feel?" on Discover, "Should I watch this?" on Film Page. Clarity of purpose drives engagement.</div>
+          </div>
+        </div>
+        <div class="learning-item">
+          <div class="learning-num">04</div>
+          <div>
+            <div class="learning-title">Visual Identity is a Product Decision, Not a Cosmetic One</div>
+            <div class="learning-body">The shift to a monochromatic editorial palette is not aesthetic preference — it is a deliberate positioning decision. The gold/black IMDb palette signals "database tool." The new palette signals "cultural institution for serious film lovers." Brand perception directly affects willingness to engage, share, and pay.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- FOOTER -->
+<!-- ══════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-logo">Hisham <span>Diab</span></div>
+        <div class="footer-niche">Care Systems &amp; Human Responsibility Design</div>
+        <div class="footer-copy" style="margin-top:8px">© 2025 Hisham Diab · UX/UI Designer</div>
+      </div>
+      <div style="text-align:right">
+        <div class="footer-links" style="justify-content:flex-end; margin-bottom:12px">
+          <a href="#" class="footer-link">Behance</a>
+          <a href="#" class="footer-link">LinkedIn</a>
+          <a href="#" class="footer-link">GitHub</a>
+        </div>
+        <div class="footer-copy">IMDb Redesign · Full UX Sprint · 2025</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Smooth fade-in on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.heuristic-item, .persona-card, .flow-item, .learning-item, .outcome-item, .stat-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
